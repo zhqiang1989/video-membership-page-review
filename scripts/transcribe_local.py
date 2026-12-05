@@ -1,6 +1,7 @@
 """Transcribe an audio file with an already installed local faster-whisper model."""
 import argparse
 from pathlib import Path
+import wave
 
 
 def timestamp(seconds):
@@ -25,12 +26,23 @@ def main():
     if args.out.exists() or not args.out.parent.is_dir():
         parser.error("--out must be a new file in an existing directory")
     try:
+        with wave.open(str(args.audio), "rb") as source:
+            if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, 16000):
+                parser.error("use prepare_review.py --audio for a mono 16 kHz 16-bit PCM WAV")
+            pcm = source.readframes(source.getnframes())
+    except (wave.Error, EOFError, OSError) as exc:
+        parser.error(f"could not read PCM WAV: {exc}")
+    if not pcm:
+        parser.error("audio file has no PCM samples")
+    try:
+        import numpy as np
         from faster_whisper import WhisperModel
     except ImportError:
         parser.error("install faster-whisper in the selected Python environment")
     model = WhisperModel(str(args.model.resolve()), device="cpu", compute_type="int8",
                          local_files_only=True)
-    segments, _ = model.transcribe(str(args.audio), language=args.language, vad_filter=True)
+    samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
+    segments, _ = model.transcribe(samples, language=args.language, vad_filter=True)
     cues = []
     for segment in segments:
         content = " ".join(segment.text.split())

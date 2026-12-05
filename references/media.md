@@ -1,6 +1,6 @@
 # 录屏和字幕
 
-准备 Python 3.10+、FFmpeg 和 ffprobe。让后两者在 PATH 可见。所有命令从技能目录运行。示例中的 `review-audio`、`review-frames` 和 `demo-frames` 应为空目录或尚未创建，可换成 Git 目录外的本机路径。
+准备 Python 3.10+、FFmpeg 和 ffprobe。让后两者在 PATH 可见。所有命令从技能目录运行。示例中的 `review-audio`、`review-frames` 和 `demo-frames` 应为尚未创建的目录，可换成 Git 目录外的本机路径。
 
 已有字幕时直接取帧。媒体相对时间接受秒数或 `HH:MM:SS.mmm`。工具保存逐帧 PNG 和 `evidence.json`，后者附上同时间附近的字幕。先短距离看画面实际发生了什么，再调整选帧位置。
 
