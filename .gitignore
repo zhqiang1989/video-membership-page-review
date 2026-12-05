@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+review-audio/
+review-frames/
+demo-frames/
+review-input/
